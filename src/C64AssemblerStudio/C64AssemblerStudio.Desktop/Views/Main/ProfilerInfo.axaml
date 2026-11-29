@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:C64AssemblerStudio.Engine.ViewModels;assembly=C64AssemblerStudio.Engine"
+             xmlns:converters="clr-namespace:C64AssemblerStudio.Desktop.Converters"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="viewModels:ProfilerViewModel"
+             x:Class="C64AssemblerStudio.Desktop.Views.Main.ProfilerInfo">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="DisabledBrush">#c6c6c6</SolidColorBrush>
+        <converters:BoolToColorConverter x:Key="IsConnectedToForegroundConverter" OnTrue="Black"
+                                         OnFalse="{StaticResource DisabledBrush}" />
+    </UserControl.Resources>
+    <StackPanel Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Profiler info">
+        <TextBlock Foreground="{Binding IsCollecting, Converter={StaticResource IsConnectedToForegroundConverter}}">PROFILING</TextBlock>
+        <TextBlock IsVisible="{Binding IsCollecting}">:</TextBlock>
+        <TextBlock IsVisible="{Binding IsCollecting}" 
+                   Text="{Binding CollectedData, Converter={x:Static converters:StudioConverters.NumberToMegabytes}}" />
+    </StackPanel>
+</UserControl>

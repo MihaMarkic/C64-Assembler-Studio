@@ -5,6 +5,7 @@
              xmlns:common="clr-namespace:C64AssemblerStudio.Desktop.Views.Common"
              xmlns:viewModels="clr-namespace:C64AssemblerStudio.Engine.ViewModels;assembly=C64AssemblerStudio.Engine"
              xmlns:converters="clr-namespace:C64AssemblerStudio.Desktop.Converters"
+             xmlns:main="clr-namespace:C64AssemblerStudio.Desktop.Views.Main"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:DataType="viewModels:MainViewModel"
              x:Class="C64AssemblerStudio.Desktop.Views.Main.MainToolbar">
@@ -111,12 +112,7 @@
         <common:Spinner IsActive="{Binding IsBusy}" DockPanel.Dock="Right" Margin="4,0" />
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="4,0">
             <Image Source="{Binding StatusInfo.IsViceConnected, Converter={StaticResource IsConnectedToSvgImageConverter}}" />
-            <StackPanel Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Profiler info">
-                <TextBlock Foreground="{Binding Profiler.IsCollecting, Converter={StaticResource IsConnectedToForegroundConverter}}">PROFILING</TextBlock>
-                <TextBlock IsVisible="{Binding Profiler.IsCollecting}">:</TextBlock>
-                <TextBlock IsVisible="{Binding Profiler.IsCollecting}" 
-                           Text="{Binding Profiler.CollectedData, Converter={x:Static converters:StudioConverters.NumberToMegabytes}}" />
-            </StackPanel>
+            <main:ProfilerInfo DataContext="{Binding Profiler, Mode=OneTime}" />
             <TextBlock Margin="4,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Connection status to VICE"
                        Foreground="{Binding StatusInfo.IsViceConnected, Converter={StaticResource IsConnectedToForegroundConverter}}">
                 VICE

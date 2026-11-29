@@ -260,6 +260,10 @@ public sealed class Vice : NotifiableObject, IVice
 	{
 		switch (response)
 		{
+			case RegistersResponse registersResponse:
+				Registers.UpdateRegistersFromResponse(registersResponse);
+				OnRegistersUpdated(new RegistersEventArgs(registersResponse));
+				break;
 			// the only StoppedResponse should be the one happening after CheckpointInfoResponse
 			case StoppedResponse:
 				// _logger.LogDebug("Got StoppedResponse");
@@ -283,7 +287,8 @@ public sealed class Vice : NotifiableObject, IVice
 										}
 										else
 										{
-											_logger.LogInformation("Return address detected, will stop profiling");
+											_logger.LogInformation("Return address detected, will stop profiling after flush");
+											await ClearProfilerAsync(ct);
 											ProfilerState = ViceProfilerState.Stopped;
 											OnReturnAddressHit(EventArgs.Empty);
 										}
@@ -296,6 +301,7 @@ public sealed class Vice : NotifiableObject, IVice
 									break;
 								case ViceProfilerState.Stopping:
 									_logger.LogDebug($"Stopped");
+									await ClearProfilerAsync(ct);
 									ProfilerState = ViceProfilerState.Stopped;
 									break;
 							}

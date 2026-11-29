@@ -165,7 +165,7 @@ public sealed class ProfilerStorage : IProfilerStorage
 		}
 		
 		await using (var stream = _fileService.OpenRead(filePath))
-		await using (var compressedStream = new GZipStream(stream, CompressionLevel.Optimal))
+		await using (var compressedStream = new GZipStream(stream, CompressionMode.Decompress))
 		// using ViceBridge's BufferManager as it deals with responses already
 		using (var buffer = BufferManager.GetBuffer(fileLength))
 		{
