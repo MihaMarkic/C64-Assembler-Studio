@@ -113,10 +113,10 @@ public class ProfilerViewModel : NotifiableObject, IToolView
 			 entryMethodBuilder.ToMethod(), 
 			[.. interruptMethods
 				.Select(b => b.ToMethod())
+				.Where(m => m is not null)
 				.ToFrozenDictionary(m => m.EntryAddress, m => m)
 			]);
 	}
-
 	/// <summary>
 	/// 
 	/// </summary>

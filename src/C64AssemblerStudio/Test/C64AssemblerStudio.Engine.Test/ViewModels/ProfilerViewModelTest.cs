@@ -10,6 +10,7 @@ using Righthand.ViceMonitor.Bridge.Commands;
 using Righthand.ViceMonitor.Bridge.Responses;
 using Righthand.ViceMonitor.Bridge.Shared;
 using TestsBase;
+using static Righthand.RetroDbgDataProvider.CpuInstructions;
 
 namespace C64AssemblerStudio.Engine.Test.ViewModels;
 
@@ -49,7 +50,7 @@ public class ProfilerViewModelTest: BaseTest<ProfilerViewModel>
 	public class CreateApplicationAsyncTest : ProfilerViewModelTest
 	{
 		[SetUp]
-		public void SetUp()
+		public new void SetUp()
 		{
 			var registers = Fixture.Freeze<RegistersViewModel>();
 			var registersResponse = new RegistersAvailableResponse(1, ErrorCode.OK, [new FullRegisterItem(3, 2, "PC")]);
@@ -71,7 +72,18 @@ public class ProfilerViewModelTest: BaseTest<ProfilerViewModel>
 		public async Task GivenSingleInstructionWithoutReturn_ThrowsAnError()
 		{
 			var source = new MockSource([
-					new CpuHistoryItem([new((byte)Register6510.PC, 0x2000)], 0, [0x10, 0, 0, 0])
+					new CpuHistoryItem([new((byte)Register6510.PC, 0x2000)], 0, [Nop, 0, 0, 0])
+				])
+				.GetDataAsync().Extends().GetAsyncEnumerator();
+
+			await Assert.ThrowsAsync<ProfilerException>(() => Target.CreateApplicationAsync(source, CancellationToken.None));
+		}
+		[Test]
+		public async Task GivenSingleInstructionAndReturn_ReturnsApplicationWithSingleMethod()
+		{
+			var source = new MockSource([
+					new CpuHistoryItem([new((byte)Register6510.PC, 0x2000)], 0, [Nop, 0, 0, 0]),
+					new CpuHistoryItem([new((byte)Register6510.PC, 0x2000)], 0, [Nop, 0, 0, 0])
 				])
 				.GetDataAsync().Extends().GetAsyncEnumerator();
 
